@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Istanbul Growth, CPI, Unemployment</title>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <style>
+    body {
+      font-family: Arial;
+      margin: 20px;
+    }
+
+    .line {
+      fill: none;
+      stroke-width: 2;
+    }
+
+    .axis path,
+    .axis line {
+      stroke: black;
+    }
+
+    .label {
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+
+<h2>Istanbul Growth vs CPI vs Unemployment</h2>
+
+<svg width="900" height="520"></svg>
+
+<script>
+const data = [
+  {year:2008, growth:3.40, cpi:10.4, unemp:10.5},
+  {year:2009, growth:3.57, cpi:6.3, unemp:14.0},
+  {year:2010, growth:0.80, cpi:8.6, unemp:11.5},
+  {year:2011, growth:4.65, cpi:10.5, unemp:9.8},
+  {year:2012, growth:1.69, cpi:6.2, unemp:8.4},
+  {year:2013, growth:2.21, cpi:7.4, unemp:9.0},
+  {year:2014, growth:1.53, cpi:8.2, unemp:9.9},
+  {year:2015, growth:1.95, cpi:8.8, unemp:10.3},
+  {year:2016, growth:1.00, cpi:8.5, unemp:10.9},
+  {year:2017, growth:1.52, cpi:11.9, unemp:10.9},
+  {year:2018, growth:0.26, cpi:20.3, unemp:11.0},
+  {year:2019, growth:3.00, cpi:11.8, unemp:13.7},
+  {year:2020, growth:-0.37, cpi:14.6, unemp:13.1},
+  {year:2021, growth:2.45, cpi:36.1, unemp:12.0},
+  {year:2022, growth:0.42, cpi:64.3, unemp:10.4},
+  {year:2023, growth:-1.58, cpi:53.9, unemp:9.4},
+  {year:2024, growth:0.29, cpi:44.4, unemp:9.2}
+];
+
+const svg = d3.select("svg"),
+      margin = {top:20, right:80, bottom:40, left:80},
+      width = +svg.attr("width") - margin.left - margin.right,
+      height = +svg.attr("height") - margin.top - margin.bottom;
+
+const g = svg.append("g")
+    .attr("transform","translate(" + margin.left + "," + margin.top + ")");
+
+// X
+const x = d3.scaleLinear()
+    .domain(d3.extent(data, function(d){ return d.year; }))
+    .range([0, width]);
+
+// LEFT (CPI)
+const yLeft = d3.scaleLinear()
+    .domain([0, d3.max(data, function(d){ return d.cpi; })])
+    .range([height, 0]);
+
+// RIGHT (growth + unemployment)
+const yRight = d3.scaleLinear()
+    .domain([
+      d3.min(data, function(d){ return d.growth; }),
+      d3.max(data, function(d){ return d.unemp; })
+    ])
+    .range([height, 0]);
+
+// axes
+g.append("g")
+ .attr("class","axis")
+ .attr("transform","translate(0,"+height+")")
+ .call(d3.axisBottom(x).tickFormat(d3.format("d")));
+
+g.append("g")
+ .attr("class","axis")
+ .call(d3.axisLeft(yLeft));
+
+g.append("g")
+ .attr("class","axis")
+ .attr("transform","translate("+width+",0)")
+ .call(d3.axisRight(yRight));
+
+// lines
+const lineCPI = d3.line()
+    .x(function(d){ return x(d.year); })
+    .y(function(d){ return yLeft(d.cpi); });
+
+const lineGrowth = d3.line()
+    .x(function(d){ return x(d.year); })
+    .y(function(d){ return yRight(d.growth); });
+
+const lineUnemp = d3.line()
+    .x(function(d){ return x(d.year); })
+    .y(function(d){ return yRight(d.unemp); });
+
+// draw
+g.append("path")
+ .datum(data)
+ .attr("class","line")
+ .attr("stroke","red")
+ .attr("d", lineCPI);
+
+g.append("path")
+ .datum(data)
+ .attr("class","line")
+ .attr("stroke","blue")
+ .attr("d", lineGrowth);
+
+g.append("path")
+ .datum(data)
+ .attr("class","line")
+ .attr("stroke","green")
+ .attr("d", lineUnemp);
+
+// labels (çok basit)
+const last = data[data.length-1];
+
+g.append("text")
+ .attr("x", x(last.year)+5)
+ .attr("y", yLeft(last.cpi))
+ .text("CPI")
+ .attr("fill", "red");
+
+g.append("text")
+ .attr("x", x(last.year)+5)
+ .attr("y", yRight(last.growth))
+ .text("Growth")
+ .attr("fill", "blue");
+
+g.append("text")
+ .attr("x", x(last.year)-600)
+ .attr("y", yRight(last.unemp)- 25)
+ .text("Unemployment")
+ .attr("fill", "green");
+
+// axis labels
+g.append("text")
+ .attr("x", width/2)
+ .attr("y", height+30)
+ .text("Year");
+
+g.append("text")
+ .attr("transform","rotate(-90)")
+ .attr("x",-height/2)
+ .attr("y",-50)
+ .text("CPI");
+
+g.append("text")
+ .attr("transform","rotate(-90)")
+ .attr("x",-height/2)
+ .attr("y", width+60)
+ .text("Growth & Unemployment");
+
+</script>
+
+</body>
+</html>
